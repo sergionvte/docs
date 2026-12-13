@@ -3,24 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tracey</title>
+<title>Tracey: calca cualquier foto en papel con tu iPhone</title>
+<meta name="description" content="¿No sabes dibujar? Tracey pone cualquier foto sobre la cámara de tu iPhone y tú solo sigues las líneas en papel. Pago único, sin suscripción ni anuncios.">
+<meta name="apple-itunes-app" content="app-id=6839846790">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tracey: calca cualquier foto en papel">
+<meta property="og:description" content="Pones el iPhone sobre un vaso, eliges una foto y sigues las líneas con tu lápiz. Pago único, sin suscripción ni anuncios.">
+<meta property="og:image" content="https://sergionvte.github.io/docs/Tracey/img/perro-despues.jpg">
+<meta property="og:url" content="https://sergionvte.github.io/docs/Tracey/">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script>
+// Elige el idioma antes de pintar la página: #en/#es en la URL, luego lo que la persona eligió antes,
+// luego el idioma del navegador (español si empieza con "es", inglés en cualquier otro caso).
+(function () {
+  var lang = null;
+  var h = location.hash.replace("#", "");
+  if (h === "es" || h === "en") lang = h;
+  if (!lang) { try { lang = localStorage.getItem("tracey-lang"); } catch (e) {} }
+  if (lang !== "es" && lang !== "en") {
+    var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "es"];
+    lang = String(prefs[0] || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+  }
+  document.documentElement.setAttribute("data-view", lang);
+  document.documentElement.lang = lang;
+})();
+</script>
 <style>
 :root {
   color-scheme: light dark;
   --bg: #fbf8f3;
+  --card: #ffffff;
   --text: #1d1a16;
   --muted: #6b6259;
   --accent: #b86a00;
+  --accent-bg: #fff1dc;
   --rule: #e6ded2;
+  --btn-bg: #1d1a16;
+  --btn-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #15120f;
+    --card: #1f1a15;
     --text: #f2ece4;
     --muted: #a99d90;
     --accent: #ffb84d;
+    --accent-bg: #2e2419;
     --rule: #342d26;
+    --btn-bg: #ffb84d;
+    --btn-text: #1c1610;
   }
 }
 
@@ -35,32 +68,358 @@ body {
 }
 
 main {
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 40px 16px 64px;
+  padding: 24px 16px 64px;
 }
 
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-h2 { font-size: 1.2rem; margin: 32px 0 6px; }
-h3 { font-size: 1.05rem; margin: 24px 0 4px; }
-p { margin: 0 0 12px; }
+html[data-view="es"] #en,
+html[data-view="en"] #es { display: none; }
 
+h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 16px; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; margin: 0 0 4px; }
+p { margin: 0 0 12px; }
 a { color: var(--accent); }
 
-.meta, .lang { color: var(--muted); font-size: 0.9rem; }
-.lang { margin-bottom: 24px; }
+section { margin-top: 56px; }
 
-hr { border: 0; border-top: 1px solid var(--rule); margin: 56px 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 52px; height: 52px; border-radius: 12px; }
+.brand span { font-weight: 600; font-size: 1.15rem; }
+
+.langs { display: flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--card); }
+.langs a {
+  display: block;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.langs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html[data-view="es"] .langs a[data-lang="es"],
+html[data-view="en"] .langs a[data-lang="en"] { background: var(--btn-bg); color: var(--btn-text); }
+
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; }
+
+.promo {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin: 20px 0;
+  font-weight: 600;
+}
+.promo[hidden] { display: none; }
+.promo small { display: block; font-weight: 400; color: var(--muted); }
+
+.cta { margin: 24px 0 8px; }
+.btn {
+  display: inline-block;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 14px 26px;
+  border-radius: 14px;
+}
+.btn:hover, .btn:focus-visible { opacity: 0.88; }
+.fine { color: var(--muted); font-size: 0.9rem; }
+
+.pairs { display: grid; gap: 20px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair figure { margin: 0; }
+.pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+}
+.pair figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; text-align: center; }
+
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: 14px; }
+ol.steps li {
+  counter-increment: step;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 16px 16px 14px 64px;
+  position: relative;
+}
+ol.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+ol.steps p { color: var(--muted); margin: 0; }
+
+ul.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+ul.checks li { padding-left: 28px; position: relative; }
+ul.checks li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+.ideas { color: var(--muted); margin-top: 16px; }
+.faq h3 { margin-top: 20px; }
+
+footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
+
+@media (min-width: 640px) {
+  h1 { font-size: 2.8rem; }
+  main { padding-top: 40px; }
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>Tracey</h1>
-  <p>Calca en papel cualquier imagen con la cámara de tu iPhone. · Trace any image onto paper with your iPhone's camera.</p>
-  <ul>
-    <li><a href="privacidad.html">Política de privacidad</a> · <a href="privacidad.html#en">Privacy Policy</a></li>
-    <li><a href="soporte.html">Soporte</a> · <a href="soporte.html#en">Support</a></li>
-  </ul>
+  <header>
+    <div class="brand">
+      <img src="img/icono.png" alt="" width="52" height="52">
+      <span>Tracey</span>
+    </div>
+    <nav class="langs" aria-label="Idioma / Language">
+      <a href="#es" data-lang="es" lang="es" hreflang="es">ES</a>
+      <a href="#en" data-lang="en" lang="en" hreflang="en">EN</a>
+    </nav>
+  </header>
+
+  <article id="es" lang="es">
+    <h1>¿No sabes dibujar? Calca cualquier foto en papel.</h1>
+    <p class="lead">Tracey pone tu foto encima de la cámara del iPhone. Tú solo sigues las líneas con tu lápiz, y en minutos tienes un dibujo hecho a mano.</p>
+
+    <p class="promo" hidden>
+      <span data-msg="antes">Gratis del jueves 17 al sábado 19 de diciembre.</span>
+      <span data-msg="durante">Hoy Tracey está gratis, solo hasta el sábado 19 de diciembre.</span>
+      <small>Después vuelve a su precio normal. Si la bajas gratis, es tuya para siempre.</small>
+    </p>
+
+    <p class="cta"><a class="btn" href="https://apps.apple.com/app/id6839846790">Descargar en el App Store</a></p>
+    <p class="fine">Pago único de $79 MXN · Sin suscripción · Sin anuncios · Sin cuenta</p>
+
+    <section>
+      <h2>Del primer trazo al dibujo terminado</h2>
+      <div class="pairs">
+        <div class="pair">
+          <figure>
+            <img src="img/perro-antes.jpg" alt="Una mano empieza a calcar un perro sobre una hoja en blanco" width="600" height="746" loading="lazy">
+            <figcaption>Primer trazo</figcaption>
+          </figure>
+          <figure>
+            <img src="img/perro-despues.jpg" alt="Dibujo terminado de un perro con gorro de Santa, lentes y moño" width="600" height="746" loading="lazy">
+            <figcaption>Terminado</figcaption>
+          </figure>
+        </div>
+        <div class="pair">
+          <figure>
+            <img src="img/gnomo-antes.jpg" alt="Una mano empieza a calcar el gorro de un gnomo" width="600" height="746" loading="lazy">
+            <figcaption>Primer trazo</figcaption>
+          </figure>
+          <figure>
+            <img src="img/gnomo-despues.jpg" alt="Dibujo terminado de un gnomo navideño con bastón de caramelo" width="600" height="746" loading="lazy">
+            <figcaption>Terminado</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:12px">Los dos están calcados con Tracey, sin saber dibujar.</p>
+    </section>
+
+    <section>
+      <h2>Así funciona, en 3 pasos</h2>
+      <ol class="steps">
+        <li>
+          <h3>Elige una foto</h3>
+          <p>Tu perro, una persona, un personaje o un diseño de internet. Con el filtro Contorno se convierte en líneas listas para calcar.</p>
+        </li>
+        <li>
+          <h3>Pon el iPhone sobre un vaso</h3>
+          <p>A unos 20–40 cm de la hoja. La foto aparece transparente encima del papel, y el candado evita que se mueva.</p>
+        </li>
+        <li>
+          <h3>Sigue las líneas</h3>
+          <p>Calcas con tu lápiz sobre papel de verdad. Tracey graba el time-lapse para que lo compartas.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Todo incluido con un solo pago</h2>
+      <ul class="checks">
+        <li>Filtro Contorno que convierte cualquier foto en dibujo de líneas</li>
+        <li>Candado para que la imagen no se mueva mientras calcas</li>
+        <li>Cuadrícula, espejo, opacidad, tamaño y rotación</li>
+        <li>Time-lapse de hasta 3 horas, sin marca de agua</li>
+        <li>Biblioteca para guardar tus referencias</li>
+        <li>Funciona sin internet y no recopila ningún dato</li>
+      </ul>
+      <p class="ideas">Ideal para tarjetas de Navidad, regalos hechos a mano, lettering, bocetos de tatuajes y retratos de tu mascota.</p>
+    </section>
+
+    <section class="faq">
+      <h2>Preguntas rápidas</h2>
+      <h3>¿Necesito saber dibujar?</h3>
+      <p>No. Si puedes seguir una línea con un lápiz, puedes hacer el dibujo.</p>
+      <h3>¿Cuánto cuesta?</h3>
+      <p>Un solo pago en el App Store. No hay suscripción, ni anuncios, ni compras dentro de la app.</p>
+      <h3>¿Qué necesito?</h3>
+      <p>Tu iPhone, una hoja, un lápiz y algo para apoyar el teléfono, como un vaso o una pila de libros.</p>
+    </section>
+
+    <section>
+      <h2>Haz tu primer dibujo hoy</h2>
+      <p class="cta"><a class="btn" href="https://apps.apple.com/app/id6839846790">Descargar Tracey</a></p>
+    </section>
+
+    <footer>
+      <a href="privacidad.html">Política de privacidad</a> · <a href="soporte.html">Soporte</a>
+    </footer>
+  </article>
+
+  <article id="en" lang="en">
+    <h1>Can't draw? Trace any photo onto paper.</h1>
+    <p class="lead">Tracey floats your photo over your iPhone's camera. You just follow the lines with your pencil, and in minutes you have a hand-made drawing.</p>
+
+    <p class="promo" hidden>
+      <span data-msg="antes">Free from Thursday, Dec 17 to Saturday, Dec 19.</span>
+      <span data-msg="durante">Tracey is free today, only until Saturday, Dec 19.</span>
+      <small>Then it goes back to its regular price. Download it free and it's yours to keep.</small>
+    </p>
+
+    <p class="cta"><a class="btn" href="https://apps.apple.com/app/id6839846790">Download on the App Store</a></p>
+    <p class="fine">One-time purchase · No subscription · No ads · No account</p>
+
+    <section>
+      <h2>From the first line to the finished drawing</h2>
+      <div class="pairs">
+        <div class="pair">
+          <figure>
+            <img src="img/perro-antes.jpg" alt="A hand starts tracing a dog on a blank sheet of paper" width="600" height="746" loading="lazy">
+            <figcaption>First line</figcaption>
+          </figure>
+          <figure>
+            <img src="img/perro-despues.jpg" alt="Finished drawing of a dog wearing a Santa hat, sunglasses and a bow" width="600" height="746" loading="lazy">
+            <figcaption>Finished</figcaption>
+          </figure>
+        </div>
+        <div class="pair">
+          <figure>
+            <img src="img/gnomo-antes.jpg" alt="A hand starts tracing a gnome's hat" width="600" height="746" loading="lazy">
+            <figcaption>First line</figcaption>
+          </figure>
+          <figure>
+            <img src="img/gnomo-despues.jpg" alt="Finished drawing of a Christmas gnome holding a candy cane" width="600" height="746" loading="lazy">
+            <figcaption>Finished</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:12px">Both were traced with Tracey, no drawing skills needed.</p>
+    </section>
+
+    <section>
+      <h2>How it works, in 3 steps</h2>
+      <ol class="steps">
+        <li>
+          <h3>Pick a photo</h3>
+          <p>Your dog, a person, a character or a design you found online. The Outline filter turns it into lines ready to trace.</p>
+        </li>
+        <li>
+          <h3>Set your iPhone on a glass</h3>
+          <p>About 20–40 cm (8–16 in) above the paper. The photo shows see-through over the sheet, and the lock keeps it from moving.</p>
+        </li>
+        <li>
+          <h3>Follow the lines</h3>
+          <p>You trace with your pencil on real paper. Tracey records a time-lapse you can share.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Everything included, one purchase</h2>
+      <ul class="checks">
+        <li>Outline filter that turns any photo into line art</li>
+        <li>Lock so the image doesn't move while you trace</li>
+        <li>Grid, mirror, opacity, size and rotation</li>
+        <li>Time-lapse up to 3 hours, no watermark</li>
+        <li>Library to save your references</li>
+        <li>Works offline and collects no data</li>
+      </ul>
+      <p class="ideas">Great for Christmas cards, handmade gifts, lettering, tattoo sketches and portraits of your pet.</p>
+    </section>
+
+    <section class="faq">
+      <h2>Quick questions</h2>
+      <h3>Do I need to know how to draw?</h3>
+      <p>No. If you can follow a line with a pencil, you can make the drawing.</p>
+      <h3>How much is it?</h3>
+      <p>One purchase on the App Store. No subscription, no ads and no in-app purchases.</p>
+      <h3>What do I need?</h3>
+      <p>Your iPhone, a sheet of paper, a pencil and something to rest the phone on, like a glass or a stack of books.</p>
+    </section>
+
+    <section>
+      <h2>Make your first drawing today</h2>
+      <p class="cta"><a class="btn" href="https://apps.apple.com/app/id6839846790">Get Tracey</a></p>
+    </section>
+
+    <footer>
+      <a href="privacidad.html#en">Privacy Policy</a> · <a href="soporte.html#en">Support</a>
+    </footer>
+  </article>
 </main>
+<script>
+(function () {
+  var titles = {
+    es: "Tracey: calca cualquier foto en papel con tu iPhone",
+    en: "Tracey: trace any photo onto paper with your iPhone"
+  };
+
+  function show(lang, remember) {
+    document.documentElement.setAttribute("data-view", lang);
+    document.documentElement.lang = lang;
+    document.title = titles[lang];
+    if (remember) { try { localStorage.setItem("tracey-lang", lang); } catch (e) {} }
+  }
+
+  show(document.documentElement.getAttribute("data-view") || "es", false);
+
+  document.querySelectorAll(".langs a").forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var lang = a.getAttribute("data-lang");
+      show(lang, true);
+      history.replaceState(null, "", "#" + lang);
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Promo de lanzamiento: gratis del 17 al 19 de dic de 2026 (hora de la Ciudad de México, UTC-6).
+  // Después del sábado 19 el aviso ya no se muestra.
+  var inicio = Date.parse("2026-12-17T06:00:00Z");
+  var fin = Date.parse("2026-12-20T06:00:00Z");
+  var ahora = Date.now();
+  if (ahora < fin) {
+    var modo = ahora >= inicio ? "durante" : "antes";
+    document.querySelectorAll(".promo").forEach(function (el) {
+      el.querySelectorAll("[data-msg]").forEach(function (s) {
+        if (s.getAttribute("data-msg") !== modo) s.remove();
+      });
+      el.hidden = false;
+    });
+  }
+})();
+</script>
 </body>
 </html>
